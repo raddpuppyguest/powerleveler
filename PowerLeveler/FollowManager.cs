@@ -1,7 +1,11 @@
 using System;
+using System.Linq;
 using System.Numerics;
+using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.Game;
 using PowerLeveler.IPC;
 
 namespace PowerLeveler;
@@ -12,6 +16,9 @@ namespace PowerLeveler;
 /// </summary>
 public sealed class FollowManager : IDisposable
 {
+    private const uint SprintStatusId = 50;
+    private const uint SprintActionId = 3;
+
     private static readonly TimeSpan MoveRecalcInterval = TimeSpan.FromMilliseconds(500);
 
     private readonly Plugin plugin;
@@ -62,6 +69,8 @@ public sealed class FollowManager : IDisposable
             ApplyTargetAssist(followTarget);
         }
 
+        ApplySprintMirror(localPlayer, followTarget);
+
         UpdateMovement(localPlayer.Position, followTarget.Position, configuration.FollowDistance);
     }
 
@@ -73,6 +82,13 @@ public sealed class FollowManager : IDisposable
             return;
         }
 
+        // Only steal the target if it's actually claimed (in combat with someone already);
+        // otherwise we'd yank our target onto whatever they're merely mousing over/resting on.
+        if (theirTarget is not ICharacter { StatusFlags: var flags } || !flags.HasFlag(StatusFlags.InCombat))
+        {
+            return;
+        }
+
         var ourTarget = Plugin.TargetManager.Target;
         if (ourTarget != null && ourTarget.GameObjectId == theirTarget.GameObjectId)
         {
@@ -80,6 +96,35 @@ public sealed class FollowManager : IDisposable
         }
 
         Plugin.TargetManager.Target = theirTarget;
+    }
+
+    /// <summary>Sprints ourselves whenever the followed player is sprinting and we aren't already.</summary>
+    private static unsafe void ApplySprintMirror(IPlayerCharacter localPlayer, IGameObject followTarget)
+    {
+        if (followTarget is not IBattleChara followChara)
+        {
+            return;
+        }
+
+        var theyAreSprinting = followChara.StatusList.Any(status => status.StatusId == SprintStatusId);
+        if (!theyAreSprinting)
+        {
+            return;
+        }
+
+        var weAreSprinting = localPlayer.StatusList.Any(status => status.StatusId == SprintStatusId);
+        if (weAreSprinting)
+        {
+            return;
+        }
+
+        var actionManager = ActionManager.Instance();
+        if (actionManager == null || !actionManager->IsActionOffCooldown(ActionType.Action, SprintActionId))
+        {
+            return;
+        }
+
+        actionManager->UseAction(ActionType.Action, SprintActionId);
     }
 
     private void UpdateMovement(Vector3 playerPosition, Vector3 followTargetPosition, float followDistance)
