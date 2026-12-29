@@ -110,6 +110,6 @@ public class MainWindow : Window, IDisposable
             ImGui.TextColored(ColorWarn, "Follow target is not currently in range/zone.");
         }
 
-        ImGui.TextDisabled("Movement is handled via vnavmesh. Make sure it is installed and loaded.");
+        ImGui.TextDisabled("Movement is handled via MappingTheRealm. Make sure it is installed and loaded.");
     }
 }

@@ -26,15 +26,15 @@ public sealed class Plugin : IDalamudPlugin
     private ConfigWindow ConfigWindow { get; init; }
     private MainWindow MainWindow { get; init; }
 
-    private VnavmeshIpc VnavmeshIpc { get; init; }
+    private MappingTheRealmIpc MappingTheRealmIpc { get; init; }
     private FollowManager FollowManager { get; init; }
 
     public Plugin()
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        VnavmeshIpc = new VnavmeshIpc(PluginInterface);
-        FollowManager = new FollowManager(this, VnavmeshIpc);
+        MappingTheRealmIpc = new MappingTheRealmIpc(PluginInterface);
+        FollowManager = new FollowManager(this, MappingTheRealmIpc);
 
         ConfigWindow = new ConfigWindow(this);
         MainWindow = new MainWindow(this);
@@ -71,7 +71,7 @@ public sealed class Plugin : IDalamudPlugin
         MainWindow.Dispose();
 
         FollowManager.Dispose();
-        VnavmeshIpc.Dispose();
+        MappingTheRealmIpc.Dispose();
 
         CommandManager.RemoveHandler(CommandName);
     }

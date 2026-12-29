@@ -6,9 +6,9 @@
     <Author>your name here</Author>
     <Name>PowerLeveler</Name>
     <Punchline>Follows a chosen player and copies their target onto yours.</Punchline>
-    <Description>Follows a configured player using vnavmesh for movement, and target-assists by
+    <Description>Follows a configured player using MappingTheRealm for movement, and target-assists by
 mirroring whatever they currently have targeted onto your own target every frame.</Description>
     <RepoUrl>https://github.com/goatcorp/PowerLeveler</RepoUrl>
-    <Tags>follow;target;vnavmesh</Tags>
+    <Tags>follow;target;mappingtherealm</Tags>
   </PropertyGroup>
 </Project>

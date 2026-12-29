@@ -12,7 +12,7 @@ namespace PowerLeveler;
 
 /// <summary>
 /// Every frame, if enabled, steers the player towards the configured follow target
-/// via vnavmesh, and copies that target's current target onto our own (target assist).
+/// via MappingTheRealm, and copies that target's current target onto our own (target assist).
 /// </summary>
 public sealed class FollowManager : IDisposable
 {
@@ -22,14 +22,14 @@ public sealed class FollowManager : IDisposable
     private static readonly TimeSpan MoveRecalcInterval = TimeSpan.FromMilliseconds(500);
 
     private readonly Plugin plugin;
-    private readonly VnavmeshIpc vnavmesh;
+    private readonly MappingTheRealmIpc mappingTheRealm;
 
     private DateTime lastMoveCommand = DateTime.MinValue;
 
-    public FollowManager(Plugin plugin, VnavmeshIpc vnavmesh)
+    public FollowManager(Plugin plugin, MappingTheRealmIpc mappingTheRealm)
     {
         this.plugin = plugin;
-        this.vnavmesh = vnavmesh;
+        this.mappingTheRealm = mappingTheRealm;
 
         Plugin.Framework.Update += OnFrameworkUpdate;
     }
@@ -59,7 +59,7 @@ public sealed class FollowManager : IDisposable
         var followTarget = Plugin.ObjectTable.SearchById(configuration.FollowTargetId);
         if (followTarget == null || !followTarget.IsValid())
         {
-            // Follow target isn't in range/zone right now; don't fight vnavmesh with a stale destination.
+            // Follow target isn't in range/zone right now; don't fight MappingTheRealm with a stale destination.
             StopMovement();
             return;
         }
@@ -143,13 +143,13 @@ public sealed class FollowManager : IDisposable
             return;
         }
 
-        if (!vnavmesh.IsReady())
+        if (!mappingTheRealm.IsReady())
         {
             return;
         }
 
         lastMoveCommand = now;
-        vnavmesh.PathfindAndMoveTo(followTargetPosition, false);
+        mappingTheRealm.PathfindAndMoveTo(followTargetPosition, false);
     }
 
     private void StopMovement()
@@ -161,9 +161,9 @@ public sealed class FollowManager : IDisposable
 
         lastMoveCommand = DateTime.MinValue;
 
-        if (vnavmesh.IsPathRunning())
+        if (mappingTheRealm.IsPathRunning())
         {
-            vnavmesh.Stop();
+            mappingTheRealm.Stop();
         }
     }
 }
