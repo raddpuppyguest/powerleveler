@@ -26,9 +26,11 @@ integration code and, ideally, by loading the plugin in-game alongside MappingTh
 
 - `Plugin.cs` is the composition root: it resolves Dalamud `[PluginService]` statics (`ClientState`, `Framework`,
   `ObjectTable`, `TargetManager`, etc.), owns the `Configuration`, constructs `MappingTheRealmIpc` and
-  `FollowManager`, and wires the two ImGui windows (`MainWindow` for the main toggle/target UI, `ConfigWindow` for
-  settings) into a `WindowSystem`. `Dispose()` must unwind every subscription made in the constructor (UI builder
-  events, command handler, framework update hook) — when adding new services/hooks here, add the matching teardown.
+  `FollowManager`, and wires `MainWindow` into a `WindowSystem`. There is a single window — the Plugin Installer's
+  Settings button (`OpenConfigUi`), its main-ui button (`OpenMainUi`), and the `/powerleveler` command all just
+  toggle `MainWindow`; there is no separate settings window. `Dispose()` must unwind every subscription made in the
+  constructor (UI builder events, command handler, framework update hook) — when adding new services/hooks here,
+  add the matching teardown.
 - `FollowManager` is the only place with per-frame logic, hooked via `Framework.Update`. Each tick it: resolves the
   follow target from `Configuration.FollowTargetId` via `ObjectTable.SearchById`, bails out to `StopMovement()` if
   disabled/missing/invalid (never fights MappingTheRealm with a stale destination), optionally mirrors the target's
@@ -51,7 +53,7 @@ integration code and, ideally, by loading the plugin in-game alongside MappingTh
 - `Configuration.cs` is the serialized, persisted plugin config (`IPluginConfiguration`); `Save()` calls
   `Plugin.PluginInterface.SavePluginConfig(this)`. `FollowTargetName` is kept alongside `FollowTargetId` purely so the
   UI can show a label across relogs when the actual game object isn't resolvable.
-- `Windows/MainWindow.cs` and `Windows/ConfigWindow.cs` are pure ImGui draw methods reading/writing `Configuration`
-  directly and calling `Save()` on every change — there is no separate view-model layer.
+- `Windows/MainWindow.cs` is a pure ImGui draw method reading/writing `Configuration` directly and calling `Save()`
+  on every change — there is no separate view-model layer.
 - `PowerLeveler.csproj` uses the `Dalamud.NET.Sdk`; plugin metadata (name, description, tags, repo URL) lives in the
   `<PropertyGroup>` there and is what Dalamud reads for the Plugin Installer listing.
